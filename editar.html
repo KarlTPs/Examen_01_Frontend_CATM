@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Editar Profesor</title>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Editar Profesor</h1>
+
+        <div>
+            <label for="buscarId">ID del Profesor a editar:</label>
+            <input type="number" id="buscarId" placeholder="Ingrese el ID">
+            <button onclick="buscarProfesor()">Buscar Profesor</button>
+        </div>
+        <br>
+        <hr>
+        <br>
+
+        <form id="editarForm" style="display: none;">
+            <div>
+                <label for="id">ID:</label>
+                <input type="number" id="id" name="id" readonly>
+            </div>
+            <br>
+            <div>
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+            </div>
+            <br>
+            <div>
+                <label for="especialidad">Especialidad:</label>
+                <input type="text" id="especialidad" name="especialidad" required>
+            </div>
+            <br>
+            <div>
+                <label for="correo">Correo:</label>
+                <input type="email" id="correo" name="correo" required>
+            </div>
+            <br>
+            <div>
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" name="telefono" required>
+            </div>
+            <br>
+            <button type="submit">Actualizar Profesor</button>
+        </form>
+
+        <div id="message"></div>
+        <br>
+        <a href="index.html">Volver al inicio</a>
+    </div>
+
+    <script>
+        async function buscarProfesor() {
+            const id = document.getElementById('buscarId').value;
+            const messageDiv = document.getElementById('message');
+            const editarForm = document.getElementById('editarForm');
+
+            if (!id) {
+                messageDiv.innerHTML = '<p>Por favor ingrese un ID</p>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`https://examen-01-backend-catm.onrender.com/profesores/${id}`);
+
+                if (response.ok) {
+                    const profesor = await response.json();
+
+                    document.getElementById('id').value = profesor.id;
+                    document.getElementById('nombre').value = profesor.nombre;
+                    document.getElementById('especialidad').value = profesor.especialidad;
+                    document.getElementById('correo').value = profesor.correo;
+                    document.getElementById('telefono').value = profesor.telefono;
+
+                    editarForm.style.display = 'block';
+                    messageDiv.innerHTML = '<p>Profesor encontrado. Proceda a editar.</p>';
+                } else {
+                    messageDiv.innerHTML = '<p>No se encontró profesor con el ID especificado</p>';
+                    editarForm.style.display = 'none';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<p>Error de conexión: ' + error.message + '</p>';
+                editarForm.style.display = 'none';
+            }
+        }
+
+        document.getElementById('editarForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const id = document.getElementById('id').value;
+            const nombre = document.getElementById('nombre').value;
+            const especialidad = document.getElementById('especialidad').value;
+            const correo = document.getElementById('correo').value;
+            const telefono = document.getElementById('telefono').value;
+
+            const messageDiv = document.getElementById('message');
+
+            try {
+                const response = await fetch(`https://examen-01-backend-catm.onrender.com/profesores/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ nombre, especialidad, correo, telefono })
+                });
+
+                if (response.ok) {
+                    messageDiv.innerHTML = '<p>Profesor actualizado exitosamente</p>';
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    const error = await response.text();
+                    messageDiv.innerHTML = '<p>Error al actualizar profesor: ' + error + '</p>';
+                }
+            } catch (error) {
+                messageDiv.innerHTML = '<p>Error de conexión: ' + error.message + '</p>';
+            }
+        });
+    </script>
+</body>
+
+</html>

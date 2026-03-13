@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <title>Sistema de Gestión de Profesores</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Sistema de Gestión de Profesores</h1>
+
+        <div class="description">
+            <p>Bienvenido al sistema de gestión de profesores. Utiliza los botones siguientes para administrar el
+                registro de profesores.</p>
+        </div>
+
+        <div class="button-grid">
+            <a href="crear.html" class="btn btn-success">Crear profesor</a> <br>
+            <a href="editar.html" class="btn btn-warning">Editar profesor</a> <br>
+            <a href="eliminar.html" class="btn btn-danger">Eliminar profesor</a> <br>
+            <a href="#" onclick="verTodosProfesores()" class="btn btn-primary">Ver todos los profesores</a> <br>
+        </div>
+
+        <div id="resultados">
+            <h3>Listado de Profesores:</h3>
+            <div id="tablaContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        async function verTodosProfesores() {
+            const tablaContainer = document.getElementById('tablaContainer');
+
+            try {
+                const response = await fetch('https://examen-01-backend-catm.onrender.com/profesores');
+                const profesores = await response.json();
+
+                if (profesores.length === 0) {
+                    tablaContainer.innerHTML = '<p>No hay profesores registrados.</p>';
+                    return;
+                }
+                
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Especialidad</th>
+                                <th>Correo</th>
+                                <th>Teléfono</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                profesores.forEach(profesor => {
+                    html += `
+                        <tr>
+                            <td>${profesor.id}</td>
+                            <td>${profesor.nombre}</td>
+                            <td>${profesor.especialidad}</td>
+                            <td>${profesor.correo}</td>
+                            <td>${profesor.telefono}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                        </tbody>
+                    </table>
+                `;
+
+                tablaContainer.innerHTML = html;
+
+            } catch (error) {
+                tablaContainer.innerHTML = '<p style="color: red;">Error al obtener los profesores: ' + error.message + '</p>';
+            }
+        }
+
+        // Cargar los profesores automáticamente al abrir la página
+        window.onload = verTodosProfesores;
+    </script>
+</body>
+
+</html>
